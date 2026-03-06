@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LE 77 - Gestion Boîte de Nuit</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <h1>LE 77</h1>
+      <p>Gestion du chiffre d'affaire et des équipes</p>
+    </div>
+
+    <div id="sessionBox" class="session-box hidden">
+      <span id="sessionUser"></span>
+      <button id="logoutBtn" class="btn btn-danger">Déconnexion</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- PAGE CONNEXION -->
+    <section id="loginPage" class="login-page">
+      <video class="login-video-bg" autoplay muted loop playsinline>
+        <source src="login-bg.mov" type="video/mp4" />
+      </video>
+      <div class="login-video-overlay"></div>
+
+      <div class="login-card">
+        <div class="login-left">
+          <div class="pill">Boîte de nuit • Gestion privée</div>
+          <h2>Connexion sécurisée</h2>
+          <p>
+            Connecte-toi avec ton compte pour accéder à ton espace personnel.
+            Chaque rôle possède ses propres permissions.
+          </p>
+        </div>
+
+        <div class="login-right">
+          <form id="loginForm" class="form-card">
+            <h3>Se connecter</h3>
+
+            <div class="field">
+              <label for="loginUsername">Nom d'utilisateur</label>
+              <input id="loginUsername" type="text" placeholder="Nom d'utilisateur" required />
+            </div>
+
+            <div class="field">
+              <label for="loginPassword">Mot de passe</label>
+              <input id="loginPassword" type="password" placeholder="Mot de passe" required />
+            </div>
+
+            <button type="submit" class="btn btn-primary full">Connexion</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="dashboardPage" class="hidden">
+      <div class="dashboard-head">
+        <div>
+          <h2 id="dashboardTitle">Tableau de bord</h2>
+          <p id="dashboardSubtitle">Bienvenue</p>
+        </div>
+        <div id="roleBadge" class="role-badge">Rôle</div>
+      </div>
+
+      <div id="alertBox" class="alert hidden"></div>
+
+      <!-- NAV ADMIN -->
+      <section id="adminNavSection" class="panel hidden">
+        <div class="admin-tabs">
+          <button class="tab-btn active" data-tab="overviewTab">Vue globale</button>
+          <button class="tab-btn" data-tab="barTab">CA Barman</button>
+          <button class="tab-btn" data-tab="danceTab">CA Danseuse</button>
+          <button class="tab-btn" data-tab="securityTab">Pointeuse Sécurité</button>
+          <button class="tab-btn" data-tab="historyTab">Historique semaine</button>
+          <button class="tab-btn" data-tab="usersTab">Utilisateurs</button>
+        </div>
+      </section>
+
+      <!-- ADMIN - VUE GLOBALE -->
+      <section id="overviewTab" class="panel admin-tab hidden page-bg page-bg-admin">
+        <div class="section-head">
+          <div>
+            <h3>Vue globale</h3>
+            <p>Chiffre d'affaire total et résumé</p>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span>Chiffre d'affaire total</span>
+            <strong id="globalRevenue">0 FCFA</strong>
+          </div>
+          <div class="stat-card">
+            <span>Total Barman</span>
+            <strong id="globalBarRevenue">0 FCFA</strong>
+          </div>
+          <div class="stat-card">
+            <span>Total Danseuse</span>
+            <strong id="globalDanceRevenue">0 FCFA</strong>
+          </div>
+          <div class="stat-card">
+            <span>Total Sécurité à payer</span>
+            <strong id="globalSecurityPay">0 FCFA</strong>
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button id="resetAllDataBtn" class="btn btn-danger">Reset toutes les données</button>
+        </div>
+      </section>
+
+      <!-- ADMIN - BARMAN -->
+      <section id="barTab" class="panel admin-tab hidden page-bg page-bg-bar">
+        <div class="section-head">
+          <div>
+            <h3>Chiffre d'affaire Barman</h3>
+            <p>Détail des ventes et total par barman</p>
+          </div>
+        </div>
+
+        <div class="sub-panel">
+          <h4>CA par Barman</h4>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Utilisateur</th>
+                  <th>Nombre de ventes</th>
+                  <th>Total ventes</th>
+                </tr>
+              </thead>
+              <tbody id="barmanRevenueTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="sub-panel">
+          <h4>Toutes les ventes Barman</h4>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Utilisateur</th>
+                  <th>Date</th>
+                  <th>Heure</th>
+                  <th>Motif</th>
+                  <th>Montant</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="allSalesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button id="resetSalesBtn" class="btn btn-danger">Reset ventes barman</button>
+        </div>
+      </section>
+
+      <!-- ADMIN - DANSEUSE -->
+      <section id="danceTab" class="panel admin-tab hidden page-bg page-bg-dance">
+        <div class="section-head">
+          <div>
+            <h3>Chiffre d'affaire Danseuse</h3>
+            <p>Détail des prestations et total par danseuse</p>
+          </div>
+        </div>
+
+        <div class="sub-panel">
+          <h4>CA par Danseuse</h4>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Utilisateur</th>
+                  <th>Nombre de dances</th>
+                  <th>Total chiffre d'affaire</th>
+                </tr>
+              </thead>
+              <tbody id="danceRevenueTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="sub-panel">
+          <h4>Toutes les prestations Danseuse</h4>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Utilisateur</th>
+                  <th>Date</th>
+                  <th>Heure</th>
+                  <th>Type</th>
+                  <th>Détail</th>
+                  <th>Montant</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="allDanceTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button id="resetDancesBtn" class="btn btn-danger">Reset prestations danseuse</button>
+        </div>
+      </section>
+
+      <!-- ADMIN - SÉCURITÉ -->
+      <section id="securityTab" class="panel admin-tab hidden page-bg page-bg-admin">
+        <div class="section-head">
+          <div>
+            <h3>Pointeuse sécurité</h3>
+            <p>Détail des heures et montants</p>
+          </div>
+        </div>
+
+        <div class="sub-panel">
+          <h4>Pointeuse sécurité globale</h4>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Utilisateur</th>
+                  <th>Date</th>
+                  <th>Début</th>
+                  <th>Fin</th>
+                  <th>Heures</th>
+                  <th>Montant</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="allSecurityTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button id="resetSecurityBtn" class="btn btn-danger">Reset pointeuse sécurité</button>
+        </div>
+      </section>
+
+      <!-- ADMIN - HISTORIQUE -->
+      <section id="historyTab" class="panel admin-tab hidden page-bg page-bg-admin">
+        <div class="section-head">
+          <div>
+            <h3>Historique hebdomadaire</h3>
+            <p>Total du chiffre d'affaire par semaine</p>
+          </div>
+        </div>
+
+        <div class="sub-panel">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Semaine</th>
+                  <th>Total Barman</th>
+                  <th>Total Danseuse</th>
+                  <th>Total CA</th>
+                </tr>
+              </thead>
+              <tbody id="historyTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button id="resetHistorySourceBtn" class="btn btn-danger">Reset historique CA</button>
+        </div>
+      </section>
+
+      <!-- ADMIN - UTILISATEURS -->
+      <section id="usersTab" class="panel admin-tab hidden page-bg page-bg-admin">
+        <div class="section-head">
+          <div>
+            <h3>Gestion des utilisateurs</h3>
+            <p>Réservé au Patron et Co-patron</p>
+          </div>
+        </div>
+
+        <form id="userForm" class="form-grid">
+          <div class="field">
+            <label for="newUsername">Nom d'utilisateur</label>
+            <input id="newUsername" type="text" required />
+          </div>
+
+          <div class="field">
+            <label for="newPassword">Mot de passe</label>
+            <input id="newPassword" type="text" required />
+          </div>
+
+          <div class="field">
+            <label for="newRole">Rôle</label>
+            <select id="newRole" required>
+              <option value="">Choisir un rôle</option>
+              <option value="patron">Patron</option>
+              <option value="copatron">Co-patron</option>
+              <option value="barman">Barman</option>
+              <option value="danceuse">Danseuse</option>
+              <option value="securite">Agent sécurité</option>
+              <option value="runneur">Runneur</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Ajouter</button>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Utilisateur</th>
+                <th>Rôle</th>
+                <th>Mot de passe</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="actions-row">
+          <button id="resetUsersBtn" class="btn btn-danger">Reset utilisateurs secondaires</button>
+        </div>
+      </section>
+
+      <!-- BARMAN -->
+      <section id="barmanSection" class="panel hidden">
+        <div class="section-head">
+          <div>
+            <h3>Mes ventes</h3>
+            <p>Le barman voit uniquement ses propres ventes</p>
+          </div>
+        </div>
+
+        <form id="saleForm" class="form-grid">
+          <div class="field">
+            <label for="saleReason">Motif de la vente</label>
+            <input id="saleReason" type="text" placeholder="Ex: bouteille, cocktail, table..." required />
+          </div>
+
+          <div class="field">
+            <label for="saleAmount">Prix</label>
+            <input id="saleAmount" type="number" min="0" step="0.01" required />
+          </div>
+
+          <div class="field">
+            <label for="saleDate">Date</label>
+            <input id="saleDate" type="date" required />
+          </div>
+
+          <div class="field">
+            <label for="saleTime">Heure</label>
+            <input id="saleTime" type="time" required />
+          </div>
+
+          <button type="submit" class="btn btn-primary">Ajouter la vente</button>
+        </form>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span>Total de mes ventes</span>
+            <strong id="mySalesTotal">0 FCFA</strong>
+          </div>
+          <div class="stat-card">
+            <span>Nombre de ventes</span>
+            <strong id="mySalesCount">0</strong>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Heure</th>
+                <th>Motif</th>
+                <th>Montant</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="mySalesTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- DANSEUSE -->
+      <section id="danceuseSection" class="panel hidden">
+        <div class="section-head">
+          <div>
+            <h3>Mes prestations</h3>
+            <p>La danseuse voit uniquement ses propres prestations</p>
+          </div>
+        </div>
+
+        <form id="danceForm" class="form-grid">
+          <div class="field">
+            <label for="danceType">Type de danse</label>
+            <input id="danceType" type="text" placeholder="Ex: VIP, privée, show..." required />
+          </div>
+
+          <div class="field">
+            <label for="danceReason">Motif / détail</label>
+            <input id="danceReason" type="text" placeholder="Ex: prestation espace VIP" required />
+          </div>
+
+          <div class="field">
+            <label for="danceAmount">Prix</label>
+            <input id="danceAmount" type="number" min="0" step="0.01" required />
+          </div>
+
+          <div class="field">
+            <label for="danceDate">Date</label>
+            <input id="danceDate" type="date" required />
+          </div>
+
+          <div class="field">
+            <label for="danceTime">Heure</label>
+            <input id="danceTime" type="time" required />
+          </div>
+
+          <button type="submit" class="btn btn-primary">Ajouter la prestation</button>
+        </form>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span>Total de mes prestations</span>
+            <strong id="myDanceTotal">0 FCFA</strong>
+          </div>
+          <div class="stat-card">
+            <span>Nombre de prestations</span>
+            <strong id="myDanceCount">0</strong>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Heure</th>
+                <th>Type</th>
+                <th>Détail</th>
+                <th>Montant</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="myDanceTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SÉCURITÉ -->
+      <section id="securiteSection" class="panel hidden">
+        <div class="section-head">
+          <div>
+            <h3>Pointeuse sécurité</h3>
+            <p>Tarif fixe : 30 000 FCFA / heure</p>
+          </div>
+        </div>
+
+        <form id="securityForm" class="form-grid">
+          <div class="field">
+            <label for="securityDate">Date</label>
+            <input id="securityDate" type="date" required />
+          </div>
+
+          <div class="field">
+            <label for="securityStart">Heure de début</label>
+            <input id="securityStart" type="time" required />
+          </div>
+
+          <div class="field">
+            <label for="securityEnd">Heure de fin</label>
+            <input id="securityEnd" type="time" required />
+          </div>
+
+          <button type="submit" class="btn btn-primary">Ajouter la pointeuse</button>
+        </form>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span>Total heures</span>
+            <strong id="mySecurityHours">0 h</strong>
+          </div>
+          <div class="stat-card">
+            <span>Total à payer</span>
+            <strong id="mySecurityPay">0 FCFA</strong>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Début</th>
+                <th>Fin</th>
+                <th>Heures</th>
+                <th>Montant</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="mySecurityTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- RUNNEUR -->
+      <section id="runneurSection" class="panel hidden">
+        <div class="section-head">
+          <div>
+            <h3>Espace Runneur</h3>
+            <p>Compte créé avec permissions séparées</p>
+          </div>
+        </div>
+
+        <div class="empty-box">
+          Le rôle runneur est prêt. Tu pourras lui ajouter une fonction spécifique plus tard.
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
